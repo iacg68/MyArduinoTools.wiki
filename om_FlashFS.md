@@ -104,82 +104,83 @@ Only for the purpose of displaying a directory structure:
 
 ## Methods:
 
-* FlashFS(uint8_t deviceAddress, uint32_t deviceSize, uint8_t pageSize);<br/>
+* `FlashFS(uint8_t deviceAddress, uint32_t deviceSize, uint8_t pageSize);`<br/>
   Constructor, used to initialize the global instance flashFs.
 
-* void setDebugEnable(bool mode);<br/>
+* `void setDebugEnable(bool mode);`<br/>
   Enable debug output to Serial on internal processes
 
-* int	lastError() const;<br/>
+* `int lastError() const;`<br/>
   Returns the latests error.
 
-* bool openDevice(uint8_t deviceAddress, uint32_t deviceSize, uint8_t pageSize);<br/>
+* `bool openDevice(uint8_t deviceAddress, uint32_t deviceSize, uint8_t pageSize);`<br/>
   Mount device using new device parameters. Continues in openDevice()
 
-* bool openDevice();
+* `bool openDevice();`<br/>
   Mount device using default or previously assigned parameters. Reads directory and return true, if a valid directory structure is identified. MAGIC_TLFILESYSTEM, FILESYSTEMVERSION must match, the number of file entries must not exceed MAXFILEENTRIES.  
 
-* void format(const char* storageName);<br/>
-  Writes magics and empty directoy into the EEPROM starting at address 0x0. Currently 320 bytes are required.
+* `void format(const char* storageName);`<br/>
+  Writes magics and empty directoy into the EEPROM starting at address 0x0. Currently 320 bytes are required.<br/>
+  **WARNING! ALL PREVIOUSLY STORED FILES WILL BE LOST!**
 
-* void dir() const;<br/>
+* `void dir() const;`<br/>
   Outputs pretty formatted directory to Serial.
 
-* const char* storageName() const;<br/>
+* `const char* storageName() const;`<br/>
   Returns name of device which was specified with format()
 
-* uint16_t storageVersion() const;<br/>
+* `uint16_t storageVersion() const;`<br/>
   Returns version of directory and filesystem. Major version encoded in MSB, minor in LSB. 
 
-* int	numFiles() const;<br/>
+* `int numFiles() const;`<br/>
   Returns number of resource files registered in the directory.
 
-* const FileEntry* fileEntry(int idx);<br/>
+* `const FileEntry* fileEntry(int idx);`<br/>
   Returns pointer to the read-only internal entry structure. Only for the purpose of displaying a directory structure. Never modify on your own!
 
-* bool exists(const char* fileName) const;<br/>
+* `bool exists(const char* fileName) const;`<br/>
   Check if resource file exists. 
 
-* int deleteFile(const char* fileName);<br/>
+* `int deleteFile(const char* fileName);`<br/>
   Delete file if it exists. Returns ERROR_NONE or ERROR_FILE_NOT_FOUND.
 
-* int createFile(const char* fileName, uint32_t size);<br/>
+* `int createFile(const char* fileName, uint32_t size);`<br/>
   If the resource file exists, delete it. Select the smallest memory gap on the chip, which is large enough to hold the specified size. Attention: There's (not yet) no way to let the file grow dynamically. Returns the requested file size on succes or one of ERROR_DIR_TABLE_FULL, ERROR_NOT_ENOUGH_SPACE. The file is openend on success for both reading and writing.  
 
-* int openFile(const char* fileName);<br/>
+* `int openFile(const char* fileName);`<br/>
   If the resource file exists, open it for both, reading and writing. Returns the requested file size on succes or ERROR_FILE_NOT_FOUND.
 
-* int cleanFile(uint32_t fillWord = 0x0);<br/>
+* `int cleanFile(uint32_t fillWord = 0x0);`<br/>
   The file is completely overwritten with an endless sequence of fillword. You may also use any other value as 0xBAADF00D or 0x42424242 if you like to identify the use of uninitialized mem locations.
   
-* void close();<br/>
+* `void close();`<br/>
   Close the current file. This call is optional since its automatically executed changing to another resource file. Data is flushed immediately on writes to the EEPROM, so there's no risk of data loss.
  
-* bool eof() const;<br/>
+* `bool eof() const;`<br/>
   Check if read/write is at the end of the resource file or the resource file is closed.
 
-* uint32_t pos() const;<br/>
+* `uint32_t pos() const;`<br/>
   Returns current read/write position relative to the files beginning.
 
-* uint32_t setPos(int32_t pos);<br/>
+* `uint32_t setPos(int32_t pos);`<br/>
   Assign a new read/write position relative to the files beginning. Returns adjusted position (>= 0) or ERROR_FILE_NOT_OPENED, ERROR_POSITION_NEGATIVE, ERROR_POSITION_BEYOND_EOF.
 
-* uint32_t movePos(int32_t offset);<br/>
+* `uint32_t movePos(int32_t offset);`<br/>
   Assign a new read/write position relative to the current position. Returns adjusted position (>= 0) or ERROR_FILE_NOT_OPENED, ERROR_POSITION_NEGATIVE, ERROR_POSITION_BEYOND_EOF.
 
-* int write(const void* data, uint32_t size);
+* `int write(const void* data, uint32_t size);`<br/>
   Writes size bytes refered by data into the resource file and adjust current file postion. The defined file size is never exceeded. The write operation is only executed if the data fits into the remaining file space. Returns the number of bytes written or ERROR_FILE_NOT_OPENED, ERROR_WRITING_BEYOND_EOF (.. tried to do so). Don't care for actual addresses used in the flash memory, choosing byte or page write commands, page breaks, etc. 
  
-* template<typename T> int write(const T &data);
+* `template<typename T> int write(const T &data);`<br/>
   Writes data into the resource file and adjust current file postion. The defined file size is never exceeded. The write operation is only executed if the data fits into the remaining file space. Returns the number of bytes written or ERROR_FILE_NOT_OPENED, ERROR_WRITING_BEYOND_EOF (.. tried to do so). **Be aware that data must be trivially copyable, explicitly everything, that's still valid afer a memcpy()!** Don't care for actual addresses used in the flash memory, choosing byte or page write commands, page breaks, etc. 
 
-* int read(void* data, uint32_t size);
+* `int read(void* data, uint32_t size);`<br/>
   Reads size bytes from the resource file into memory refered by data and adjust current file postion. The defined file size is never exceeded. The read operation is only executed if enough data is availbe from the remaining file space. Returns the number of bytes read or ERROR_FILE_NOT_OPENED, ERROR_READING_BEYOND_EOF (.. tried to do so). Don't care for actual addresses used in the flash memory, choosing byte or page read commands, etc.
 
-* template<typename T> T read();
+* `template<typename T> T read();`<br/>
   Reads and returns data of type T from the resource file and adjust current file postion. The defined file size is never exceeded. The read operation is only executed if enough data is availbe from the remaining file space. Returns the received data or default constructed data in case of error. Check for reading errors using lastError(): ERROR_FILE_NOT_OPENED, ERROR_READING_BEYOND_EOF (.. tried to do so). Don't care for actual addresses used in the flash memory, choosing byte or page read commands, etc.
 
-* template<typename T> int read(T &data);
+* `template<typename T> int read(T &data);`<br/>
   Reads and returns data of type T from the resource file into refered variable data and adjust current file postion. The defined file size is never exceeded. The read operation is only executed if enough data is availbe from the remaining file space. Returns the number of bytes read or ERROR_FILE_NOT_OPENED, ERROR_READING_BEYOND_EOF (.. tried to do so). Don't care for actual addresses used in the flash memory, choosing byte or page read commands, etc.
 
 ## Error Codes:
