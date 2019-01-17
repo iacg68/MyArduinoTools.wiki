@@ -104,15 +104,18 @@ Only for the purpose of displaying a directory structure:
 
 ## Methods:
 
+### Constructor
 * `FlashFS(uint8_t deviceAddress, uint32_t deviceSize, uint8_t pageSize);`<br/>
   Constructor, used to initialize the global instance flashFs.
 
+### Utilities
 * `void setDebugEnable(bool mode);`<br/>
   Enable debug output to Serial on internal processes
 
 * `int lastError() const;`<br/>
   Returns the latests error.
 
+### Device managemenet
 * `bool openDevice(uint8_t deviceAddress, uint32_t deviceSize, uint8_t pageSize);`<br/>
   Mount device using new device parameters. Continues in openDevice()
 
@@ -138,6 +141,7 @@ Only for the purpose of displaying a directory structure:
 * `const FileEntry* fileEntry(int idx);`<br/>
   Returns pointer to the read-only internal entry structure. Only for the purpose of displaying a directory structure. Never modify on your own!
 
+### Files management
 * `bool exists(const char* fileName) const;`<br/>
   Check if resource file exists. 
 
@@ -168,6 +172,7 @@ Only for the purpose of displaying a directory structure:
 * `uint32_t movePos(int32_t offset);`<br/>
   Assign a new read/write position relative to the current position. Returns adjusted position (>= 0) or ERROR_FILE_NOT_OPENED, ERROR_POSITION_NEGATIVE, ERROR_POSITION_BEYOND_EOF.
 
+### Data access
 * `int write(const void* data, uint32_t size);`<br/>
   Writes size bytes refered by data into the resource file and adjust current file postion. The defined file size is never exceeded. The write operation is only executed if the data fits into the remaining file space. Returns the number of bytes written or ERROR_FILE_NOT_OPENED, ERROR_WRITING_BEYOND_EOF (.. tried to do so). Don't care for actual addresses used in the flash memory, choosing byte or page write commands, page breaks, etc. 
  
