@@ -52,6 +52,7 @@ Idx File       Size   Start
    flashFs.write(points);
    flashFs.write(name, 15);
    flashFs.write(where);
+   flashFs.write(where);              // 2nd one required later ... ;-)
 ```
 5. Enjoy the EEPROMs content again
 ```
@@ -73,8 +74,9 @@ Idx File       Size   Start
    age     = flashFs.read<int>();
    account = flashFs.read<float>();
    points  = flashFs.read<uint32_t>();
-   flashFs.read(name, 15);
-   where   = flashFs.read<Position>();
+   flashFs.read(name, 15);	
+   flashFs.read(where);        // avoid additional copy.
+   where = flashFs.read<>();   // should have the same result.
 ```
 7. ... or remove the data:
 ```
